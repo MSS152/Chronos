@@ -1,0 +1,22 @@
+--- app/src/main/java/com/example/data/repository/AppManagerRepository.kt
++++ app/src/main/java/com/example/data/repository/AppManagerRepository.kt
+@@ -49,6 +49,19 @@
+         }
+     }
+ 
++    fun hasOverlayPermission(): Boolean {
++        return Settings.canDrawOverlays(context)
++    }
++
++    fun openOverlaySettings() {
++        try {
++            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")).apply {
++                flags = Intent.FLAG_ACTIVITY_NEW_TASK
++            }
++            context.startActivity(intent)
++        } catch (_: Exception) {}
++    }
++
+     suspend fun scanAndImportInstalledApps(): Int = withContext(Dispatchers.IO) {
+         try {
+             val pm = context.packageManager

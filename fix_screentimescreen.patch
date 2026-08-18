@@ -1,0 +1,86 @@
+--- app/src/main/java/com/example/ui/screens/ScreenTimeScreen.kt
++++ app/src/main/java/com/example/ui/screens/ScreenTimeScreen.kt
+@@ -305,21 +305,8 @@
+                     .padding(horizontal = 16.dp, vertical = 2.dp),
+                 horizontalArrangement = Arrangement.spacedBy(8.dp)
+             ) {
+-                OutlinedButton(
+-                    onClick = { viewModel.openAddAppDialog() },
+-                    shape = RoundedCornerShape(12.dp),
+-                    border = BorderStroke(1.dp, BentoBorder),
+-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface),
+-                    modifier = Modifier
+-                        .weight(1f)
+-                        .testTag("add_custom_app_btn")
+-                ) {
+-                    Icon(Icons.Default.Add, contentDescription = null, tint = BentoHeroNavyMuted, modifier = Modifier.size(15.dp))
+-                    Spacer(modifier = Modifier.width(4.dp))
+-                    Text("Add App", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = BentoHeroNavyMuted)
+-                }
+-
+                 OutlinedButton(
+                     onClick = { viewModel.scanDeviceApps() },
+                     shape = RoundedCornerShape(12.dp),
+@@ -587,63 +574,7 @@
+                     }
+                 }
+             }
+         }
+-
+-        // Tile 2: Apps Hidden Punch Tile (Crimson Bento Tile - 38% width)
+-        Card(
+-            modifier = Modifier
+-                .weight(1f)
+-                .height(170.dp)
+-                .clickable { onSelectHiddenVault() }
+-                .testTag("bento_apps_hidden_tile"),
+-            shape = RoundedCornerShape(26.dp),
+-            colors = CardDefaults.cardColors(containerColor = BentoRed),
+-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+-        ) {
+-            Column(
+-                modifier = Modifier
+-                    .fillMaxSize()
+-                    .padding(14.dp),
+-                horizontalAlignment = Alignment.CenterHorizontally,
+-                verticalArrangement = Arrangement.SpaceBetween
+-            ) {
+-                // Circle Block Icon
+-                Box(
+-                    modifier = Modifier
+-                        .size(38.dp)
+-                        .clip(CircleShape)
+-                        .background(BentoRedContainer),
+-                    contentAlignment = Alignment.Center
+-                ) {
+-                    Icon(
+-                        imageVector = Icons.Default.Block,
+-                        contentDescription = "Hidden apps",
+-                        tint = BentoRedDark,
+-                        modifier = Modifier.size(20.dp)
+-                    )
+-                }
+-
+-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+-                    Text(
+-                        text = String.format("%02d", hiddenCount),
+-                        style = MaterialTheme.typography.headlineLarge,
+-                        fontWeight = FontWeight.Black,
+-                        color = Color.White,
+-                        fontSize = 28.sp
+-                    )
+-                    Text(
+-                        text = "APPS\nHIDDEN",
+-                        style = MaterialTheme.typography.labelSmall,
+-                        fontWeight = FontWeight.Black,
+-                        color = BentoRedContainer,
+-                        letterSpacing = 0.8.sp,
+-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+-                        lineHeight = 12.sp,
+-                        fontSize = 9.sp
+-                    )
+-                }
+-            }
+-        }
+     }
+ }

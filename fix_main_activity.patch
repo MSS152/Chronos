@@ -1,0 +1,177 @@
+--- app/src/main/java/com/example/MainActivity.kt
++++ app/src/main/java/com/example/MainActivity.kt
+@@ -3,6 +3,7 @@
+ import android.Manifest
+ import android.content.pm.PackageManager
+ import android.os.Build
++import android.net.Uri
+ import android.os.Bundle
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.rememberLauncherForActivityResult
+@@ -10,6 +11,7 @@
+ import androidx.activity.result.contract.ActivityResultContracts
++import androidx.activity.result.PickVisualMediaRequest
+ import androidx.activity.enableEdgeToEdge
+ import androidx.activity.viewModels
+ import androidx.compose.animation.Crossfade
+@@ -17,6 +19,7 @@
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.clickable
++import androidx.compose.foundation.isSystemInDarkTheme
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Box
+@@ -37,12 +40,16 @@
+ import androidx.compose.material.icons.filled.LockPerson
+ import androidx.compose.material.icons.filled.NotificationsActive
+ import androidx.compose.material.icons.filled.Shield
++import androidx.compose.material.icons.filled.DarkMode
++import androidx.compose.material.icons.filled.LightMode
+ import androidx.compose.material.icons.filled.TaskAlt
+ import androidx.compose.material3.CenterAlignedTopAppBar
+ import androidx.compose.material3.ExperimentalMaterial3Api
++import androidx.compose.material3.FloatingActionButton
+ import androidx.compose.material3.Icon
+@@ -71,6 +78,8 @@
+ import androidx.core.content.ContextCompat
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
++import coil.compose.AsyncImage
++import androidx.compose.ui.layout.ContentScale
+ import com.example.data.local.AppDatabase
+ import com.example.data.repository.AppManagerRepository
+@@ -121,7 +130,11 @@
+         TaskNotificationManager.scheduleEndOfDayCheck(this)
+ 
+         setContent {
+-            MyApplicationTheme {
++            val systemTheme = isSystemInDarkTheme()
++            var isDarkTheme by remember { mutableStateOf(systemTheme) }
++            var profilePicUri by remember { mutableStateOf<Uri?>(null) }
++
++            MyApplicationTheme(darkTheme = isDarkTheme) {
+                 val context = LocalContext.current
+                 val snackbarHostState = remember { SnackbarHostState() }
+@@ -131,6 +144,11 @@
+                 val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                     contract = ActivityResultContracts.RequestPermission(),
+                     onResult = { /* handled */ }
++                )
++
++                val pickMedia = rememberLauncherForActivityResult(
++                    contract = ActivityResultContracts.PickVisualMedia(),
++                    onResult = { uri -> if (uri != null) profilePicUri = uri }
+                 )
+ 
+@@ -179,18 +197,18 @@
+                                                 MainNavDestination.SCREEN_TIME -> "Daily Limits • Screen Time"
+                                                 MainNavDestination.TODO_LIST -> "Daily Goals • Focus"
+                                                 MainNavDestination.INSIGHTS -> "Analytics • Balance"
+                                             },
+                                             style = MaterialTheme.typography.bodySmall,
+                                             fontWeight = FontWeight.SemiBold,
+-                                            color = BentoTextSecondary,
++                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                             fontSize = 12.sp
+                                         )
+                                         Text(
+-                                            text = "Focus Flow",
++                                            text = "Chronos",
+                                             style = MaterialTheme.typography.headlineMedium,
+                                             fontWeight = FontWeight.Black,
+-                                            color = BentoTextPrimary,
++                                            color = MaterialTheme.colorScheme.onSurface,
+                                             letterSpacing = (-0.5).sp
+                                         )
+@@ -209,7 +227,7 @@
+                                             Icon(
+                                                 imageVector = Icons.Default.NotificationsActive,
+                                                 contentDescription = "Test Incomplete Task Notification",
+-                                                tint = BentoHeroNavyMuted,
++                                                tint = MaterialTheme.colorScheme.primary,
+                                                 modifier = Modifier.size(22.dp)
+                                             )
+                                         }
+@@ -219,15 +237,28 @@
+                                             modifier = Modifier
+                                                 .size(38.dp)
+                                                 .clip(CircleShape)
+-                                                .background(BentoHeroLavender),
++                                                .background(MaterialTheme.colorScheme.primaryContainer)
++                                                .clickable {
++                                                    pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
++                                                },
+                                             contentAlignment = Alignment.Center
+                                         ) {
+-                                            Text(
+-                                                text = "FF",
+-                                                style = MaterialTheme.typography.labelMedium,
+-                                                fontWeight = FontWeight.Black,
+-                                                color = BentoHeroNavy
+-                                            )
++                                            if (profilePicUri != null) {
++                                                AsyncImage(
++                                                    model = profilePicUri,
++                                                    contentDescription = "Profile Picture",
++                                                    modifier = Modifier.fillMaxSize(),
++                                                    contentScale = ContentScale.Crop
++                                                )
++                                            } else {
++                                                Text(
++                                                    text = "MS",
++                                                    style = MaterialTheme.typography.labelMedium,
++                                                    fontWeight = FontWeight.Black,
++                                                    color = MaterialTheme.colorScheme.onPrimaryContainer
++                                                )
++                                            }
+                                         }
+                                     }
+                                 }
+@@ -241,12 +272,12 @@
+                     bottomBar = {
+                         Surface(
+                             modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars),
+-                            color = BentoSurfaceLight,
+-                            border = BorderStroke(1.dp, BentoBorder)
++                            color = MaterialTheme.colorScheme.surfaceVariant,
++                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                         ) {
+                             NavigationBar(
+                                 modifier = Modifier.testTag("main_bottom_nav"),
+-                                containerColor = BentoSurfaceLight,
++                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                 tonalElevation = 0.dp
+                             ) {
+                                 MainNavDestination.values().forEach { dest ->
+@@ -268,11 +299,11 @@
+                                         },
+                                         colors = NavigationBarItemDefaults.colors(
+-                                            selectedIconColor = BentoHeroNavy,
+-                                            selectedTextColor = BentoHeroNavy,
+-                                            indicatorColor = BentoHeroLavender,
+-                                            unselectedIconColor = BentoTextSecondary,
+-                                            unselectedTextColor = BentoTextSecondary
++                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
++                                            selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
++                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
++                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
++                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                         )
+                                     )
+@@ -280,6 +311,18 @@
+                             }
+                         }
+                     },
++                    floatingActionButton = {
++                        FloatingActionButton(
++                            onClick = { isDarkTheme = !isDarkTheme },
++                            containerColor = MaterialTheme.colorScheme.primaryContainer,
++                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
++                        ) {
++                            Icon(
++                                imageVector = if (isDarkTheme) Icons.Default.LightMode else Icons.Default.DarkMode,
++                                contentDescription = "Toggle Theme"
++                            )
++                        }
++                    },
+                     snackbarHost = {
+                         SnackbarHost(
+                             hostState = snackbarHostState,

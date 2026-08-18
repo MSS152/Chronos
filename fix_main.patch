@@ -1,0 +1,15 @@
+--- app/src/main/java/com/example/MainActivity.kt
++++ app/src/main/java/com/example/MainActivity.kt
+@@ -133,8 +133,10 @@
+             }
+             
+             val screenTimeState by screenTimeViewModel.uiState.collectAsStateWithLifecycle()
+-            if (screenTimeState.hasUsagePermission && screenTimeState.hasOverlayPermission) {
+-                ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, AppBlockerService::class.java))
++            LaunchedEffect(screenTimeState.hasUsagePermission, screenTimeState.hasOverlayPermission) {
++                if (screenTimeState.hasUsagePermission && screenTimeState.hasOverlayPermission) {
++                    ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, AppBlockerService::class.java))
++                }
+             }
+ 
+             val systemTheme = isSystemInDarkTheme()

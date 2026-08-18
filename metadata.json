@@ -1,0 +1,6 @@
+{
+  "name": "Chronos",
+  "description": "Smart app screen time limiter with auto-hiding thresholds and daily productivity to-do task management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

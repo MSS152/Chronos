@@ -1,0 +1,93 @@
+#!/bin/bash
+cat << 'INNEREOF' > patch.diff
+--- app/src/main/java/com/example/service/AppBlockerService.kt
++++ app/src/main/java/com/example/service/AppBlockerService.kt
+@@ -168,10 +168,76 @@
+ 
+-    private fun showOverusedNotification(appName: String) {
+-        val manager = getSystemService(NotificationManager::class.java)
+-        val notification: android.app.Notification = NotificationCompat.Builder(this, "app_blocker_channel")
+-            .setContentTitle("App Overused")
+-            .setContentText("You have exceeded the time limit for $appName.")
+-            .setSmallIcon(android.R.drawable.ic_secure)
+-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+-            .build()
+-        manager.notify(appName.hashCode(), notification)
++    private fun showOverlay(appName: String) {
++        if (isOverlayShowing) {
++            removeOverlay()
++        }
++
++        val params = WindowManager.LayoutParams(
++            WindowManager.LayoutParams.MATCH_PARENT,
++            WindowManager.LayoutParams.MATCH_PARENT,
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
++            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
++            PixelFormat.TRANSLUCENT
++        )
++        params.gravity = Gravity.CENTER
++
++        val composeView = ComposeView(this).apply {
++            setViewTreeLifecycleOwner(this@AppBlockerService)
++            setViewTreeSavedStateRegistryOwner(this@AppBlockerService)
++            setContent {
++                Box(
++                    modifier = Modifier
++                        .fillMaxSize()
++                        .background(Color(0xFF0F172A)),
++                    contentAlignment = Alignment.Center
++                ) {
++                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
++                        Icon(
++                            imageVector = Icons.Default.Lock,
++                            contentDescription = "Locked",
++                            tint = Color(0xFFEF4444),
++                            modifier = Modifier.size(80.dp)
++                        )
++                        Spacer(modifier = Modifier.height(24.dp))
++                        Text(
++                            text = "$appName is Locked",
++                            color = Color.White,
++                            fontSize = 28.sp,
++                            fontWeight = FontWeight.Bold
++                        )
++                        Spacer(modifier = Modifier.height(8.dp))
++                        Text(
++                            text = "You've reached your limit or overused this app.",
++                            color = Color(0xFF94A3B8),
++                            fontSize = 16.sp
++                        )
++                        Spacer(modifier = Modifier.height(32.dp))
++                        Button(
++                            onClick = {
++                                val startMain = Intent(Intent.ACTION_MAIN)
++                                startMain.addCategory(Intent.CATEGORY_HOME)
++                                startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
++                                startActivity(startMain)
++                            },
++                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6366F1))
++                        ) {
++                            Text("Go Home", fontWeight = FontWeight.Bold)
++                        }
++                    }
++                }
++            }
++        }
++
++        overlayView = composeView
++        windowManager.addView(overlayView, params)
++        isOverlayShowing = true
++    }
++
++    private fun removeOverlay() {
++        overlayView?.let {
++            if (it.isAttachedToWindow) {
++                windowManager.removeView(it)
++            }
++        }
++        overlayView = null
++        isOverlayShowing = false
++        lastBlockedPackage = ""
+     }
+INNEREOF
+patch -p0 < patch.diff

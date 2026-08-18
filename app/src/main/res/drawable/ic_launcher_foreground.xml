@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <group
+        android:translateX="22"
+        android:translateY="22"
+        android:scaleX="2.66"
+        android:scaleY="2.66">
+        
+        <!-- Hourglass outline representing Chronos/Time -->
+        <path
+            android:fillColor="#FFD700"
+            android:pathData="M6,2C5.447,2 5,2.447 5,3L5,6C5,8.146 6.13,10.038 7.828,11.002C6.13,11.962 5,13.854 5,16L5,21C5,21.553 5.447,22 6,22L18,22C18.553,22 19,21.553 19,21L19,16C19,13.854 17.87,11.962 16.172,11.002C17.87,10.038 19,8.146 19,6L19,3C19,2.447 18.553,2 18,2L6,2 Z M17,20L7,20L7,16.5C7,13.916 9.208,12 12,12C14.792,12 17,13.916 17,16.5L17,20 Z" />
+        
+        <!-- Sand dropping -->
+        <path
+            android:fillColor="#FFD700"
+            android:pathData="M11,11 L13,11 L13,15 L11,15 Z" />
+            
+    </group>
+</vector>

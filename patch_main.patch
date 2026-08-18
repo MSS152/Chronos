@@ -1,0 +1,29 @@
+--- app/src/main/java/com/example/MainActivity.kt
++++ app/src/main/java/com/example/MainActivity.kt
+@@ -10,6 +10,7 @@
+ import androidx.activity.compose.setContent
+ import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.activity.result.PickVisualMediaRequest
+ import androidx.activity.enableEdgeToEdge
+ import androidx.activity.viewModels
+ import androidx.compose.animation.Crossfade
++import android.content.Intent
++import android.provider.Settings
++import com.example.service.AppBlockerService
+ import androidx.compose.foundation.BorderStroke
+ import androidx.compose.foundation.background
+@@ -79,6 +81,14 @@
+         TaskNotificationManager.scheduleEndOfDayCheck(this)
+ 
+         setContent {
++            LaunchedEffect(Unit) {
++                screenTimeViewModel.checkUsagePermission()
++            }
++            
++            val screenTimeState by screenTimeViewModel.uiState.collectAsStateWithLifecycle()
++            if (screenTimeState.hasUsagePermission && screenTimeState.hasOverlayPermission) {
++                ContextCompat.startForegroundService(this@MainActivity, Intent(this@MainActivity, AppBlockerService::class.java))
++            }
++
+             val systemTheme = isSystemInDarkTheme()
+             var isDarkTheme by remember { mutableStateOf(systemTheme) }
